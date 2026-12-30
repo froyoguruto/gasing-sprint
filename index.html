@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GASING Sprint" />
+  <meta name="theme-color" content="#09090b" />
+  <title>GASING Sprint — Latihan Mencongak Metode GASING</title>
+
+  <!-- PWA Manifest & iOS App Icon -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+
+  <style>
+    /* === Preflight / Base Reset === */
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #27272a;
+    }
+    html {
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      line-height: inherit;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-size: inherit;
+      font-weight: inherit;
+      margin: 0;
+    }
+    p { margin: 0; }
+    button, input {
+      font-family: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+    }
+    button {
+      background-color: transparent;
+      background-image: none;
+      cursor: pointer;
+      -webkit-appearance: button;
+    }
+    input::placeholder {
+      color: #52525b;
+      opacity: 1;
+    }
+    svg {
+      display: block;
+      vertical-align: middle;
+    }
+    code {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95em;
+    }
+    ::selection {
+      background-color: #a3e635;
+      color: #09090b;
+    }
+    :root { color-scheme: dark; }
+
+    /* === Safe Area & Custom Scrollbar === */
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* === Animations === */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both; }
+
+    @keyframes pulseSuccess {
+      0% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.55); border-color: #a3e635; }
+      70% { box-shadow: 0 0 0 14px rgba(163, 230, 53, 0); border-color: #a3e635; }
+      100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0); }
+    }
+    .animate-success { animation: pulseSuccess 0.45s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    /* === Tactile Numpad === */
+    .numpad-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    .numpad-btn:active { transform: scale(0.94); }
+
+    /* === Layout & Display === */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .col-span-2 { grid-column: span 2 / span 2; }
+
+    /* === Positioning & Z-index === */
+    .relative { position: relative; }
+    .sticky { position: sticky; }
+    .fixed { position: fixed; }
+    .inset-0 { inset: 0px; }
+    .inset-x-0 { left: 0px; right: 0px; }
+    .top-0 { top: 0px; }
+    .bottom-0 { bottom: 0px; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .overflow-x-auto { overflow-x: auto; }
+
+    /* === Sizing === */
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[54px\] { min-height: 54px; }
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-8 { width: 2rem; }
+    .w-28 { width: 7rem; }
+    .h-2 { height: 0.5rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-8 { height: 2rem; }
+    .h-14 { height: 3.5rem; }
+    .h-16 { height: 4rem; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-5xl { max-width: 64rem; }
+
+    /* === Spacing === */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-4 { padding-bottom: 1rem; }
+    .pb-24 { padding-bottom: 6rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+    /* === Typography === */
+    .font-mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .leading-none { line-height: 1; }
+    .leading-relaxed { line-height: 1.625; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .uppercase { text-transform: uppercase; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .break-words { overflow-wrap: break-word; }
+
+    /* === Text Colors === */
+    .text-white { color: #ffffff; }
+    .text-zinc-100 { color: #f4f4f5; }
+    .text-zinc-200 { color: #e4e4e7; }
+    .text-zinc-300 { color: #d4d4d8; }
+    .text-zinc-400 { color: #a1a1aa; }
+    .text-zinc-500 { color: #71717a; }
+    .text-zinc-600 { color: #52525b; }
+    .text-zinc-950 { color: #09090b; }
+    .text-volt-300 { color: #bef264; }
+    .text-volt-400 { color: #a3e635; }
+    .text-electric-300 { color: #7dd3fc; }
+    .text-electric-400 { color: #38bdf8; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-rose-200 { color: #fecdd3; }
+    .text-rose-400 { color: #fb7185; }
+
+    /* === Backgrounds & Gradients === */
+    .bg-surface-950 { background-color: #09090b; }
+    .bg-surface-950\/90 { background-color: rgba(9, 9, 11, 0.9); }
+    .bg-surface-950\/95 { background-color: rgba(9, 9, 11, 0.95); }
+    .bg-surface-900 { background-color: #121216; }
+    .bg-surface-900\/80 { background-color: rgba(18, 18, 22, 0.8); }
+    .bg-surface-800 { background-color: #1b1b22; }
+    .bg-volt-400 { background-color: #a3e635; }
+    .bg-volt-400\/10 { background-color: rgba(163, 230, 53, 0.10); }
+    .bg-volt-400\/15 { background-color: rgba(163, 230, 53, 0.15); }
+    .bg-electric-500 { background-color: #0ea5e9; }
+    .bg-electric-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
+    .bg-electric-500\/20 { background-color: rgba(14, 165, 233, 0.20); }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.20); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-400\/15 { background-color: rgba(251, 191, 36, 0.15); }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
+    .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-grad-from), var(--tw-grad-to)); }
+    .from-volt-400 { --tw-grad-from: #a3e635; }
+    .to-emerald-500 { --tw-grad-to: #10b981; }
+    .from-surface-950 { --tw-grad-from: #09090b; }
+    .to-surface-800\/60 { --tw-grad-to: rgba(27, 27, 34, 0.6); }
+
+    /* === Borders & Radii === */
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-zinc-700 { border-color: #3f3f46; }
+    .border-zinc-700\/60 { border-color: rgba(63, 63, 70, 0.6); }
+    .border-zinc-700\/70 { border-color: rgba(63, 63, 70, 0.7); }
+    .border-zinc-800 { border-color: #27272a; }
+    .border-zinc-800\/80 { border-color: rgba(39, 39, 42, 0.8); }
+    .border-zinc-800\/90 { border-color: rgba(39, 39, 42, 0.9); }
+    .border-volt-400 { border-color: #a3e635; }
+    .border-volt-400\/30 { border-color: rgba(163, 230, 53, 0.3); }
+    .border-volt-400\/70 { border-color: rgba(163, 230, 53, 0.7); }
+    .border-electric-400 { border-color: #38bdf8; }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.4); }
+    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.3); }
+    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.3); }
+    .border-rose-500\/70 { border-color: rgba(244, 63, 94, 0.7); }
+
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* === Shadows & Effects === */
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25); }
+    .shadow-md { box-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgba(0, 0, 0, 0.3)), 0 2px 4px -2px var(--tw-shadow-color, rgba(0, 0, 0, 0.2)); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgba(0, 0, 0, 0.35)), 0 4px 6px -4px var(--tw-shadow-color, rgba(0, 0, 0, 0.2)); }
+    .shadow-volt-400\/15 { --tw-shadow-color: rgba(163, 230, 53, 0.15); }
+    .shadow-volt-400\/20 { --tw-shadow-color: rgba(163, 230, 53, 0.20); }
+    .shadow-electric-500\/20 { --tw-shadow-color: rgba(14, 165, 233, 0.20); }
+    .shadow-amber-400\/20 { --tw-shadow-color: rgba(251, 191, 36, 0.20); }
+
+    .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .backdrop-blur-lg { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+    /* === Transitions & Interactive States === */
+    .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+    .transition-colors { transition-property: color, background-color, border-color; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+
+    .hover\:bg-volt-500:hover { background-color: #84cc16; }
+    .hover\:bg-electric-400:hover { background-color: #38bdf8; }
+    .hover\:bg-emerald-500\/30:hover { background-color: rgba(16, 185, 129, 0.30); }
+    .hover\:bg-rose-500\/25:hover { background-color: rgba(244, 63, 94, 0.25); }
+    .hover\:bg-surface-700:hover { background-color: #272732; }
+    .hover\:bg-surface-800:hover { background-color: #1b1b22; }
+    .hover\:border-zinc-600:hover { border-color: #52525b; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-zinc-200:hover { color: #e4e4e7; }
+    .hover\:text-zinc-300:hover { color: #d4d4d8; }
+    .hover\:text-amber-400:hover { color: #fbbf24; }
+    .hover\:text-rose-400:hover { color: #fb7185; }
+    .hover\:underline:hover { text-decoration-line: underline; }
+    .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:border-volt-400:focus { border-color: #a3e635; }
+
+    /* === Responsive: sm (>= 640px) === */
+    @media (min-width: 640px) {
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-end { align-items: flex-end; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+      .sm\:text-5xl { font-size: 3rem; line-height: 1; }
+    }
+
+    /* === Responsive: md (>= 768px) === */
+    @media (min-width: 768px) {
+      .md\:flex { display: flex !important; }
+      .md\:hidden { display: none !important; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:pb-10 { padding-bottom: 2.5rem; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface-950 text-zinc-100 selection:bg-volt-400 selection:text-zinc-950">
+
+  <!-- ==================== DESKTOP TOP NAV ==================== -->
+  <header class="sticky top-0 z-40 bg-surface-950/90 backdrop-blur-md border-b border-zinc-800/80 safe-top">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-volt-400 to-emerald-500 flex items-center justify-center text-zinc-950 font-extrabold font-mono text-sm shadow-lg shadow-volt-400/20">
+          G⚡
+        </div>
+        <div>
+          <h1 class="font-extrabold tracking-tight text-base leading-none">GASING <span class="text-volt-400">Sprint</span></h1>
+          <p class="text-[10px] text-zinc-400 font-medium tracking-wide uppercase">Mental Math Athletic Lab</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-surface-900 p-1 rounded-xl border border-zinc-800">
+        <button onclick="switchTab('arena')" data-tab="arena" class="nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Arena</button>
+        <button onclick="switchTab('generator')" data-tab="generator" class="nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Generator</button>
+        <button onclick="switchTab('learn')" data-tab="learn" class="nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Pojok Belajar</button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Statistik</button>
+      </nav>
+
+      <!-- Offline Ready Badge -->
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-900 border border-zinc-800 text-[11px] font-medium text-zinc-300">
+        <span id="net-dot" class="w-2 h-2 rounded-full bg-volt-400 animate-pulse"></span>
+        <span id="net-label">Offline Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-4 pb-24 md:pb-10">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: ARENA (SPEED DRILL)                              -->
+    <!-- ======================================================= -->
+    <section id="tab-arena" class="tab-section animate-fade-in">
+
+      <!-- ARENA SETUP VIEW -->
+      <div id="arena-setup" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-volt-400">Speed Drill</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Arena Mencongak</h2>
+          </div>
+          <p class="text-xs text-zinc-400">Latih refleks otak &amp; <em>working memory</em> pakai pola GASING.</p>
+        </div>
+
+        <!-- Operation Selector Pills -->
+        <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Pilih Operasi</label>
+            <span id="arena-op-desc" class="text-xs text-volt-400 font-medium">Penjumlahan (+)</span>
+          </div>
+          <div id="arena-op-pills" class="flex flex-wrap gap-2">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Mix Sub-Selector (Only visible when Campuran is selected) -->
+          <div id="arena-mix-box" class="hidden pt-3 mt-2 border-t border-zinc-800 space-y-2.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">Operasi di dalam Mix Arena:</span>
+              <button onclick="selectAllArenaMix()" class="text-xs font-semibold text-electric-400 hover:underline">Pilih Semua</button>
+            </div>
+            <div id="arena-mix-toggles" class="flex flex-wrap gap-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Difficulty & Timer Mode Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Difficulty -->
+          <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block">Tingkat Kesulitan</label>
+            <div class="grid grid-cols-3 gap-2" id="arena-diff-buttons">
+              <button onclick="setArenaDifficulty('dasar')" data-diff="dasar" class="diff-btn py-2.5 px-3 rounded-xl text-sm font-bold border transition-all">Dasar</button>
+              <button onclick="setArenaDifficulty('menengah')" data-diff="menengah" class="diff-btn py-2.5 px-3 rounded-xl text-sm font-bold border transition-all">Menengah</button>
+              <button onclick="setArenaDifficulty('ngebut')" data-diff="ngebut" class="diff-btn py-2.5 px-3 rounded-xl text-sm font-bold border transition-all">Ngebut</button>
+            </div>
+            <p id="arena-diff-hint" class="text-xs text-zinc-400">Angka ringan 1–2 digit untuk membangun refleks awal.</p>
+          </div>
+
+          <!-- Timer Mode -->
+          <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block">Mode Waktu</label>
+            <div class="grid grid-cols-3 gap-2" id="arena-mode-buttons">
+              <button onclick="setArenaMode('sprint60')" data-mode="sprint60" class="mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">Sprint 60d</button>
+              <button onclick="setArenaMode('sprint120')" data-mode="sprint120" class="mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">Sprint 2m</button>
+              <button onclick="setArenaMode('target15')" data-mode="target15" class="mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">Target 15</button>
+            </div>
+            <p id="arena-mode-hint" class="text-xs text-zinc-400">Jawab sebanyak mungkin dalam 60 detik.</p>
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button onclick="startArenaDrill()" class="w-full py-4 rounded-2xl bg-volt-400 hover:bg-volt-500 active:scale-[0.99] text-zinc-950 font-extrabold text-lg tracking-tight shadow-lg shadow-volt-400/20 transition-all flex items-center justify-center gap-2">
+          <span>MULAI SPRINT</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </button>
+      </div>
+
+      <!-- ARENA ACTIVE DRILL VIEW -->
+      <div id="arena-active" class="hidden space-y-3 max-w-xl mx-auto">
+        <!-- Top HUD -->
+        <div class="flex items-center justify-between gap-2 bg-surface-900 border border-zinc-800 rounded-2xl px-3.5 py-2.5">
+          <button onclick="abortArenaDrill()" class="text-xs font-bold text-zinc-400 hover:text-rose-400 px-2 py-1 rounded-lg bg-surface-800 transition-colors">
+            ✕ Keluar
+          </button>
+
+          <!-- Prominent Timer -->
+          <div id="drill-timer-box" class="flex items-center gap-1.5 font-mono font-extrabold text-xl text-volt-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+            <span id="drill-timer-text">01:00</span>
+          </div>
+
+          <!-- Streak Badge -->
+          <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono text-xs font-bold">
+            <span>🔥</span>
+            <span id="drill-streak">0</span>
+          </div>
+        </div>
+
+        <!-- Live Stats Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-surface-900/80 border border-zinc-800/80 rounded-xl py-1.5 px-2">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Skor</div>
+            <div id="drill-score" class="font-mono font-extrabold text-base text-white">0</div>
+          </div>
+          <div class="bg-surface-900/80 border border-zinc-800/80 rounded-xl py-1.5 px-2">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Akurasi</div>
+            <div id="drill-accuracy" class="font-mono font-extrabold text-base text-electric-400">100%</div>
+          </div>
+          <div class="bg-surface-900/80 border border-zinc-800/80 rounded-xl py-1.5 px-2">
+            <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold" id="drill-progress-label">Soal</div>
+            <div id="drill-progress" class="font-mono font-extrabold text-base text-zinc-200">1</div>
+          </div>
+        </div>
+
+        <!-- Question Display Card -->
+        <div id="drill-card" class="bg-surface-900 border-2 border-zinc-800 rounded-3xl p-5 sm:p-6 text-center space-y-3 transition-colors">
+          <div class="flex items-center justify-between text-xs text-zinc-400">
+            <span id="drill-q-tag" class="px-2.5 py-0.5 rounded-full bg-surface-800 font-semibold text-zinc-300">Penjumlahan</span>
+            <button onclick="skipArenaQuestion()" class="text-zinc-400 hover:text-amber-400 font-semibold transition-colors">Lewati →</button>
+          </div>
+
+          <div id="drill-question" class="font-mono font-extrabold text-3xl sm:text-5xl tracking-tight text-white py-2 break-words">
+            47 + 38
+          </div>
+
+          <!-- Answer Input Box -->
+          <div class="relative max-w-xs mx-auto">
+            <div id="drill-input-display" class="w-full min-h-[54px] px-4 py-2.5 rounded-2xl bg-surface-950 border-2 border-zinc-700 font-mono font-extrabold text-2xl sm:text-3xl text-volt-400 flex items-center justify-center tracking-wider">
+              <span class="text-zinc-600 text-lg font-normal">Ketik jawaban...</span>
+            </div>
+          </div>
+
+          <!-- Instant Feedback / GASING Hint Banner -->
+          <div id="drill-feedback" class="hidden text-left rounded-xl p-3 text-xs leading-relaxed animate-fade-in"></div>
+        </div>
+
+        <!-- Custom iPhone-Friendly Fast Numpad -->
+        <div class="grid grid-cols-4 gap-2 pt-1">
+          <button onclick="numpadPress('7')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">7</button>
+          <button onclick="numpadPress('8')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">8</button>
+          <button onclick="numpadPress('9')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">9</button>
+          <button onclick="numpadBackspace()" class="numpad-btn h-14 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-sm border border-rose-500/30 flex items-center justify-center">⌫ Hapus</button>
+
+          <button onclick="numpadPress('4')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">4</button>
+          <button onclick="numpadPress('5')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">5</button>
+          <button onclick="numpadPress('6')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">6</button>
+          <button onclick="numpadPress('-')" class="numpad-btn h-14 rounded-2xl bg-surface-900 hover:bg-surface-800 text-zinc-200 font-mono font-bold text-2xl border border-zinc-700/60">−</button>
+
+          <button onclick="numpadPress('1')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">1</button>
+          <button onclick="numpadPress('2')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">2</button>
+          <button onclick="numpadPress('3')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">3</button>
+          <button onclick="numpadPress('/')" class="numpad-btn h-14 rounded-2xl bg-surface-900 hover:bg-surface-800 text-electric-400 font-mono font-bold text-2xl border border-zinc-700/60">/</button>
+
+          <button onclick="numpadPress('.')" class="numpad-btn h-14 rounded-2xl bg-surface-900 hover:bg-surface-800 text-zinc-200 font-mono font-bold text-2xl border border-zinc-700/60">.</button>
+          <button onclick="numpadPress('0')" class="numpad-btn h-14 rounded-2xl bg-surface-800 hover:bg-surface-700 text-white font-mono font-bold text-2xl border border-zinc-700/60">0</button>
+          <button onclick="submitArenaAnswer()" class="numpad-btn col-span-2 h-14 rounded-2xl bg-volt-400 hover:bg-volt-500 text-zinc-950 font-extrabold text-base tracking-wide shadow-md shadow-volt-400/20">CEK ↵</button>
+        </div>
+      </div>
+
+      <!-- ARENA SUMMARY VIEW -->
+      <div id="arena-summary" class="hidden space-y-5 max-w-2xl mx-auto animate-fade-in">
+        <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-6 text-center space-y-4">
+          <div id="summary-pb-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+            🏆 Rekor Baru!
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Sesi Selesai!</h2>
+          <p id="summary-subtitle" class="text-sm text-zinc-400">Penjumlahan • Dasar • Sprint 60 Detik</p>
+
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-3">
+              <div class="text-[11px] text-zinc-400 font-semibold uppercase">Skor</div>
+              <div id="sum-score" class="font-mono font-extrabold text-2xl sm:text-3xl text-volt-400">0</div>
+            </div>
+            <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-3">
+              <div class="text-[11px] text-zinc-400 font-semibold uppercase">Akurasi</div>
+              <div id="sum-accuracy" class="font-mono font-extrabold text-2xl sm:text-3xl text-electric-400">0%</div>
+            </div>
+            <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-3">
+              <div class="text-[11px] text-zinc-400 font-semibold uppercase">Rata-rata</div>
+              <div id="sum-avg-time" class="font-mono font-extrabold text-2xl sm:text-3xl text-white">0.0d</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button onclick="startArenaDrill()" class="flex-1 py-3.5 rounded-2xl bg-volt-400 hover:bg-volt-500 text-zinc-950 font-extrabold text-sm transition-all">
+              Main Lagi ⚡
+            </button>
+            <button onclick="showArenaSetup()" class="flex-1 py-3.5 rounded-2xl bg-surface-800 hover:bg-surface-700 text-zinc-100 font-bold text-sm border border-zinc-700 transition-all">
+              Ubah Pengaturan
+            </button>
+          </div>
+        </div>
+
+        <!-- Missed Questions Review -->
+        <div id="summary-missed-box" class="hidden bg-surface-900 border border-zinc-800 rounded-3xl p-5 space-y-3">
+          <h3 class="font-bold text-base flex items-center gap-2 text-rose-400">
+            <span>Review Soal Salah / Dilewati</span>
+            <span id="summary-missed-count" class="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 font-mono">0</span>
+          </h3>
+          <div id="summary-missed-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: GENERATOR SOAL ACAK                              -->
+    <!-- ======================================================= -->
+    <section id="tab-generator" class="tab-section hidden space-y-5 animate-fade-in">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-electric-400">Custom Drill Set</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Generator Soal Acak</h2>
+        <p class="text-xs text-zinc-400 mt-1">Bikin paket soal acak sesuai kebutuhanmu, lengkap dengan stopwatch &amp; kunci cara GASING.</p>
+      </div>
+
+      <!-- Generator Controls -->
+      <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Pilih Operasi</span>
+          <button onclick="toggleAllGenOps()" class="text-xs font-bold text-electric-400 hover:underline">Pilih Semua / Mix</button>
+        </div>
+        <div id="gen-op-checkboxes" class="flex flex-wrap gap-2">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-zinc-800">
+          <!-- Difficulty -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block">Kesulitan</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setGenDifficulty('dasar')" data-gdiff="dasar" class="gdiff-btn py-2 rounded-xl text-xs font-bold border transition-all">Dasar</button>
+              <button onclick="setGenDifficulty('menengah')" data-gdiff="menengah" class="gdiff-btn py-2 rounded-xl text-xs font-bold border transition-all">Menengah</button>
+              <button onclick="setGenDifficulty('ngebut')" data-gdiff="ngebut" class="gdiff-btn py-2 rounded-xl text-xs font-bold border transition-all">Ngebut</button>
+            </div>
+          </div>
+
+          <!-- Question Count -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block">Jumlah Soal</label>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="setGenCount(10)" data-gcount="10" class="gcount-btn py-2 rounded-xl text-xs font-mono font-bold border transition-all">10</button>
+              <button onclick="setGenCount(15)" data-gcount="15" class="gcount-btn py-2 rounded-xl text-xs font-mono font-bold border transition-all">15</button>
+              <button onclick="setGenCount(20)" data-gcount="20" class="gcount-btn py-2 rounded-xl text-xs font-mono font-bold border transition-all">20</button>
+              <button onclick="setGenCount(30)" data-gcount="30" class="gcount-btn py-2 rounded-xl text-xs font-mono font-bold border transition-all">30</button>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="generateQuestionSet()" class="w-full py-3.5 rounded-2xl bg-electric-500 hover:bg-electric-400 text-zinc-950 font-extrabold text-sm sm:text-base transition-all shadow-lg shadow-electric-500/20">
+          🎲 Generate Soal Acak
+        </button>
+      </div>
+
+      <!-- Generated Workspace (Stopwatch + Actions + List) -->
+      <div id="gen-workspace" class="hidden space-y-4">
+        <!-- Sticky Stopwatch & Global Actions -->
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="font-mono font-extrabold text-xl text-volt-400" id="gen-sw-display">00:00</div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleGenStopwatch()" id="gen-sw-btn" class="px-3 py-1.5 rounded-lg bg-volt-400 text-zinc-950 font-bold text-xs">Mulai</button>
+              <button onclick="resetGenStopwatch()" class="px-2.5 py-1.5 rounded-lg bg-surface-800 text-zinc-300 font-bold text-xs border border-zinc-700">Reset</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="checkAllGenAnswers()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs hover:bg-emerald-500/30">
+              ✓ Cek Jawaban
+            </button>
+            <button onclick="toggleAllGenSolutions()" id="gen-reveal-all-btn" class="px-3.5 py-1.5 rounded-xl bg-surface-800 border border-zinc-700 text-zinc-200 font-bold text-xs hover:bg-surface-700">
+              Buka Semua Kunci &amp; Cara
+            </button>
+          </div>
+        </div>
+
+        <div id="gen-score-banner" class="hidden rounded-2xl p-3.5 bg-volt-400/10 border border-volt-400/30 text-volt-300 text-sm font-bold text-center"></div>
+
+        <!-- Generated Cards -->
+        <div id="gen-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: LEARNING CORNER (POJOK BELAJAR GASING)           -->
+    <!-- ======================================================= -->
+    <section id="tab-learn" class="tab-section hidden space-y-5 animate-fade-in">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Pojok Belajar GASING</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Pahami Cara &amp; Asal-Usulnya</h2>
+        <p class="text-xs text-zinc-400 mt-1">Bukan cuma hafal trik—pahami kenapa metode Prof. Yohanes Surya ini bekerja secara matematis.</p>
+      </div>
+
+      <!-- Module Selector Pills -->
+      <div id="learn-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Active Module Content -->
+      <div id="learn-content" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 4: STATISTIK (PROGRES)                              -->
+    <!-- ======================================================= -->
+    <section id="tab-stats" class="tab-section hidden space-y-5 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-volt-400">Offline Progress</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Statistik Latihan</h2>
+        </div>
+        <button onclick="openResetModal()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-bold hover:bg-rose-500/25 transition-colors">
+          Reset Data
+        </button>
+      </div>
+
+      <!-- Overview Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Total Soal</div>
+          <div id="stat-total-q" class="font-mono font-extrabold text-2xl sm:text-3xl text-white mt-1">0</div>
+        </div>
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Akurasi Total</div>
+          <div id="stat-accuracy" class="font-mono font-extrabold text-2xl sm:text-3xl text-electric-400 mt-1">0%</div>
+        </div>
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Best Streak</div>
+          <div id="stat-best-streak" class="font-mono font-extrabold text-2xl sm:text-3xl text-amber-400 mt-1">0</div>
+        </div>
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Total Sesi</div>
+          <div id="stat-sessions" class="font-mono font-extrabold text-2xl sm:text-3xl text-volt-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- High Scores Per Operation -->
+      <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-bold text-base">Skor Terbaik per Operasi</h3>
+        <div id="stat-best-ops" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-bold text-base">Riwayat Sesi Terbaru</h3>
+        <div id="stat-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-950/95 backdrop-blur-lg border-t border-zinc-800/90 safe-bottom">
+    <div class="grid grid-cols-4 h-16 px-2">
+      <button onclick="switchTab('arena')" data-tab="arena" class="nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors">
+        <span class="text-lg leading-none">⚡</span>
+        <span>Arena</span>
+      </button>
+      <button onclick="switchTab('generator')" data-tab="generator" class="nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors">
+        <span class="text-lg leading-none">🎲</span>
+        <span>Generator</span>
+      </button>
+      <button onclick="switchTab('learn')" data-tab="learn" class="nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors">
+        <span class="text-lg leading-none">🧠</span>
+        <span>Belajar</span>
+      </button>
+      <button onclick="switchTab('stats')" data-tab="stats" class="nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors">
+        <span class="text-lg leading-none">📊</span>
+        <span>Statistik</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CUSTOM RESET MODAL ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-zinc-700 rounded-3xl max-w-sm w-full p-6 space-y-4 animate-fade-in">
+      <h3 class="text-lg font-extrabold text-white">Reset Semua Statistik?</h3>
+      <p class="text-sm text-zinc-400">Semua riwayat sesi, skor terbaik, dan best streak yang tersimpan di perangkat ini akan dihapus permanen.</p>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-surface-800 text-zinc-200 font-bold text-sm border border-zinc-700">Batal</button>
+        <button onclick="confirmResetStats()" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* ============================================================
+       1. CONSTANTS & STATE
+       ============================================================ */
+    const OPERATIONS = [
+      { id: 'add',  label: 'Penjumlahan', symbol: '+',   short: 'Tambah' },
+      { id: 'sub',  label: 'Pengurangan', symbol: '−',   short: 'Kurang' },
+      { id: 'mul',  label: 'Perkalian',   symbol: '×',   short: 'Kali' },
+      { id: 'div',  label: 'Pembagian',   symbol: '÷',   short: 'Bagi' },
+      { id: 'sqrt', label: 'Akar Kuadrat',symbol: '√',   short: 'Akar' },
+      { id: 'dec',  label: 'Desimal',     symbol: '0.x', short: 'Desimal' },
+      { id: 'frac', label: 'Pecahan',     symbol: 'a/b', short: 'Pecahan' },
+      { id: 'mix',  label: 'Campuran',    symbol: '⚡',   short: 'Mix Arena' }
+    ];
+
+    const BASE_OP_IDS = ['add', 'sub', 'mul', 'div', 'sqrt', 'dec', 'frac'];
+
+    const DIFF_HINTS = {
+      dasar: 'Angka ringan 1–2 digit untuk membangun refleks awal.',
+      menengah: 'Angka 2–3 digit standar soal Pengetahuan Kuantitatif (PK).',
+      ngebut: 'Angka besar & kombinasi menantang untuk melatih fokus penuh.'
+    };
+
+    const MODE_HINTS = {
+      sprint60: 'Jawab sebanyak mungkin dalam 60 detik.',
+      sprint120: 'Latihan daya tahan fokus selama 2 menit penuh.',
+      target15: 'Selesaikan 15 soal secepat mungkin (stopwatch).'
+    };
+
+    const STORAGE_KEY = 'gasing_sprint_stats_v1';
+
+    let currentTab = 'arena';
+
+    // Arena State
+    let arenaConfig = {
+      op: 'add',
+      mixOps: ['add', 'sub', 'mul', 'div'],
+      difficulty: 'dasar',
+      mode: 'sprint60'
+    };
+
+    let drill = {
+      active: false,
+      timerId: null,
+      secondsLeft: 60,
+      elapsedSeconds: 0,
+      score: 0,
+      correctCount: 0,
+      totalAnswered: 0,
+      streak: 0,
+      bestSessionStreak: 0,
+      currentQ: null,
+      input: '',
+      missed: [],
+      questionStartTime: 0,
+      totalAnswerTimeMs: 0,
+      feedbackTimeout: null
+    };
+
+    // Generator State
+    let genConfig = {
+      ops: ['add', 'sub', 'mul', 'div'],
+      difficulty: 'menengah',
+      count: 15
+    };
+    let genQuestions = [];
+    let genAllRevealed = false;
+    let genSw = { running: false, seconds: 0, timerId: null };
+
+    // Learning Corner State
+    let activeLearnId = 'add';
+
+    /* ============================================================
+       2. MATH UTILITIES & ACCURATE QUESTION GENERATOR
+       ============================================================ */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function roundClean(num, decimals = 2) {
+      const factor = Math.pow(10, decimals);
+      return Math.round((num + Number.EPSILON) * factor) / factor;
+    }
+
+    function formatDecimal(num) {
+      return String(roundClean(num, 4));
+    }
+
+    // Generate a single accurate math question with a GASING hint
+    function createQuestion(opId, diff) {
+      if (opId === 'add') {
+        let a, b;
+        if (diff === 'dasar') { a = randInt(12, 89); b = randInt(11, 79); }
+        else if (diff === 'menengah') { a = randInt(45, 299); b = randInt(35, 289); }
+        else { a = randInt(250, 989); b = randInt(150, 899); }
+        const ans = a + b;
+        const aTens = Math.floor(a / 10) * 10, aOnes = a % 10;
+        const bTens = Math.floor(b / 10) * 10, bOnes = b % 10;
+        return {
+          op: 'add', opLabel: 'Penjumlahan',
+          text: `${a} + ${b}`,
+          answer: String(ans),
+          type: 'number',
+          hint: `GASING Kiri→Kanan: (${aTens} + ${bTens}) = ${aTens + bTens}, lalu tambah satuan (${aOnes} + ${bOnes}) = ${aOnes + bOnes} → ${ans}.`
+        };
+      }
+
+      if (opId === 'sub') {
+        let a, b;
+        if (diff === 'dasar') { a = randInt(25, 99); b = randInt(11, a - 5); }
+        else if (diff === 'menengah') { a = randInt(80, 350); b = randInt(25, a - 12); }
+        else { a = randInt(300, 999); b = randInt(125, a - 35); }
+        const ans = a - b;
+        const bOnes = b % 10;
+        const bRound = b + (10 - bOnes);
+        const hint = (a % 10) < (b % 10)
+          ? `GASING Komplemen: Bulatkan ${b} ke ${bRound} (+${10 - bOnes}), hitung ${a} − ${bRound} = ${a - bRound}, lalu kembalikan +${10 - bOnes} → ${ans}.`
+          : `GASING Kiri→Kanan: Kurangkan puluhan dulu (${Math.floor(a/10)*10} − ${Math.floor(b/10)*10} = ${(Math.floor(a/10)-Math.floor(b/10))*10}), lalu satuan (${a%10} − ${b%10} = ${(a%10)-(b%10)}) → ${ans}.`;
+        return {
+          op: 'sub', opLabel: 'Pengurangan',
+          text: `${a} − ${b}`,
+          answer: String(ans),
+          type: 'number',
+          hint
+        };
+      }
+
+      if (opId === 'mul') {
+        let a, b;
+        if (diff === 'dasar') { a = randInt(12, 49); b = randInt(3, 9); }
+        else if (diff === 'menengah') { a = randInt(12, 59); b = randInt(11, 29); }
+        else { a = randInt(23, 89); b = randInt(13, 69); }
+        const ans = a * b;
+        let hint;
+        if (b < 10) {
+          const tens = Math.floor(a / 10) * 10, ones = a % 10;
+          hint = `GASING Kiri→Kanan: (${tens} × ${b}) + (${ones} × ${b}) = ${tens * b} + ${ones * b} = ${ans}.`;
+        } else {
+          const a1 = Math.floor(a / 10), a0 = a % 10;
+          const b1 = Math.floor(b / 10), b0 = b % 10;
+          const depan = a1 * b1;
+          const tengah = (a1 * b0) + (a0 * b1);
+          const belakang = a0 * b0;
+          hint = `GASING 2×2 (Depan-Tengah-Belakang): Depan ${a1}×${b1}=${depan}, Tengah (${a1}×${b0}+${a0}×${b1})=${tengah}, Belakang ${a0}×${b0}=${belakang} → gabung nilai tempat = ${ans}.`;
+        }
+        return {
+          op: 'mul', opLabel: 'Perkalian',
+          text: `${a} × ${b}`,
+          answer: String(ans),
+          type: 'number',
+          hint
+        };
+      }
+
+      if (opId === 'div') {
+        // Always yields clean integer
+        let divisor, quotient;
+        if (diff === 'dasar') { divisor = randInt(3, 9); quotient = randInt(4, 19); }
+        else if (diff === 'menengah') { divisor = randInt(4, 15); quotient = randInt(12, 45); }
+        else { divisor = randInt(6, 24); quotient = randInt(18, 79); }
+        const dividend = divisor * quotient;
+        const qTens = Math.floor(quotient / 10) * 10;
+        const firstPart = qTens * divisor;
+        const rem = dividend - firstPart;
+        const hint = qTens > 0
+          ? `GASING Estafet: Pecah ${dividend} = ${firstPart} + ${rem}. Maka ${firstPart}÷${divisor} = ${qTens}, sisa ${rem}÷${divisor} = ${quotient - qTens} → ${quotient}.`
+          : `Cari kelipatan ${divisor} yang tepat = ${dividend}, yaitu ${divisor} × ${quotient} = ${dividend}.`;
+        return {
+          op: 'div', opLabel: 'Pembagian',
+          text: `${dividend} ÷ ${divisor}`,
+          answer: String(quotient),
+          type: 'number',
+          hint
+        };
+      }
+
+      if (opId === 'sqrt') {
+        // Always clean perfect square
+        let root;
+        if (diff === 'dasar') root = randInt(3, 15);
+        else if (diff === 'menengah') root = randInt(12, 35);
+        else root = randInt(25, 89);
+        const sq = root * root;
+        const front = Math.floor(sq / 100);
+        const tens = Math.floor(root / 10);
+        const ones = root % 10;
+        const hint = sq >= 100
+          ? `GASING Akar: Pisah 2 digit belakang (${sq} → ${front} | ${String(sq % 100).padStart(2,'0')}). Kuadrat terdekat ≤ ${front} adalah ${tens}²=${tens*tens}. Akhiran ${sq % 10} cocok dengan satuan ${ones} → ${root}.`
+          : `Hafalan kuadrat dasar: ${root} × ${root} = ${sq}.`;
+        return {
+          op: 'sqrt', opLabel: 'Akar Kuadrat',
+          text: `√${sq}`,
+          answer: String(root),
+          type: 'number',
+          hint
+        };
+      }
+
+      if (opId === 'dec') {
+        // Clean integer-scaled decimal arithmetic
+        const subType = randInt(1, 3); // 1: add, 2: sub, 3: mul
+        if (subType === 1) {
+          const maxN = diff === 'dasar' ? 95 : diff === 'menengah' ? 250 : 650;
+          const aInt = randInt(11, maxN);
+          const bInt = randInt(11, maxN);
+          const a = aInt / 10, b = bInt / 10;
+          const ans = roundClean((aInt + bInt) / 10, 1);
+          return {
+            op: 'dec', opLabel: 'Desimal',
+            text: `${a.toFixed(1)} + ${b.toFixed(1)}`,
+            answer: formatDecimal(ans),
+            type: 'decimal',
+            hint: `Geser koma ×10: hitung ${aInt} + ${bInt} = ${aInt + bInt}, lalu geser koma kembali 1 langkah → ${formatDecimal(ans)}.`
+          };
+        } else if (subType === 2) {
+          const maxN = diff === 'dasar' ? 95 : diff === 'menengah' ? 250 : 650;
+          const aInt = randInt(30, maxN);
+          const bInt = randInt(11, aInt - 5);
+          const a = aInt / 10, b = bInt / 10;
+          const ans = roundClean((aInt - bInt) / 10, 1);
+          return {
+            op: 'dec', opLabel: 'Desimal',
+            text: `${a.toFixed(1)} − ${b.toFixed(1)}`,
+            answer: formatDecimal(ans),
+            type: 'decimal',
+            hint: `Geser koma ×10: hitung ${aInt} − ${bInt} = ${aInt - bInt}, lalu geser koma kembali 1 langkah → ${formatDecimal(ans)}.`
+          };
+        } else {
+          const aInt = diff === 'dasar' ? randInt(12, 45) : diff === 'menengah' ? randInt(15, 85) : randInt(25, 125);
+          const bInt = diff === 'dasar' ? randInt(2, 9) : randInt(4, 15);
+          const a = aInt / 10;
+          const b = diff === 'ngebut' ? bInt / 10 : bInt;
+          const ans = diff === 'ngebut' ? roundClean((aInt * bInt) / 100, 2) : roundClean((aInt * bInt) / 10, 1);
+          const bText = diff === 'ngebut' ? b.toFixed(1) : String(b);
+          const shift = diff === 'ngebut' ? 2 : 1;
+          return {
+            op: 'dec', opLabel: 'Desimal',
+            text: `${a.toFixed(1)} × ${bText}`,
+            answer: formatDecimal(ans),
+            type: 'decimal',
+            hint: `Abaikan koma dulu: ${aInt} × ${bInt} = ${aInt * bInt}, lalu geser koma ke kiri ${shift} angka → ${formatDecimal(ans)}.`
+          };
+        }
+      }
+
+      if (opId === 'frac') {
+        // Fraction add/sub with clean denominators
+        const denoms = diff === 'dasar' ? [2, 3, 4, 5, 6] : diff === 'menengah' ? [2, 3, 4, 5, 6, 8, 10] : [3, 4, 5, 6, 7, 8, 9, 12];
+        const d1 = denoms[randInt(0, denoms.length - 1)];
+        const d2 = denoms[randInt(0, denoms.length - 1)];
+        const n1 = randInt(1, d1 - 1);
+        const n2 = randInt(1, d2 - 1);
+        const isAdd = Math.random() < 0.65 || (n1 * d2 <= n2 * d1);
+
+        let num, den;
+        if (isAdd) {
+          num = n1 * d2 + n2 * d1;
+          den = d1 * d2;
+        } else {
+          num = n1 * d2 - n2 * d1;
+          den = d1 * d2;
+        }
+        const g = gcd(num, den);
+        const sNum = num / g;
+        const sDen = den / g;
+        const answerStr = sDen === 1 ? String(sNum) : `${sNum}/${sDen}`;
+        const opSign = isAdd ? '+' : '−';
+        const hint = `Metode Kupu-Kupu: (${n1}×${d2} ${opSign} ${n2}×${d1}) / (${d1}×${d2}) = ${num}/${den}` + (g > 1 ? ` → sederhanakan (÷${g}) = ${answerStr}.` : ` = ${answerStr}.`);
+
+        return {
+          op: 'frac', opLabel: 'Pecahan',
+          text: `${n1}/${d1} ${opSign} ${n2}/${d2}`,
+          answer: answerStr,
+          numericValue: sNum / sDen,
+          type: 'fraction',
+          hint
+        };
+      }
+
+      return createQuestion('add', diff);
+    }
+
+    // Smart Answer Validation (handles 0,5 / 0.5 / .5 and equivalent fractions like 2/4 = 1/2)
+    function isAnswerCorrect(userRaw, question) {
+      if (!userRaw || !userRaw.trim()) return false;
+      const cleaned = userRaw.trim().replace(/,/g, '.').replace(/\s+/g, '');
+
+      // Exact string match
+      if (cleaned === question.answer) return true;
+
+      // Parse user input to numeric value
+      let userVal = NaN;
+      if (cleaned.includes('/')) {
+        const parts = cleaned.split('/');
+        if (parts.length === 2 && parts[0] !== '' && parts[1] !== '') {
+          const n = Number(parts[0]);
+          const d = Number(parts[1]);
+          if (!isNaN(n) && !isNaN(d) && d !== 0) {
+            userVal = n / d;
+          }
+        }
+      } else {
+        userVal = Number(cleaned);
+      }
+
+      if (isNaN(userVal)) return false;
+
+      // Compare against expected numeric value
+      let expectedVal;
+      if (question.type === 'fraction') {
+        expectedVal = question.numericValue;
+      } else {
+        expectedVal = Number(question.answer);
+      }
+
+      return Math.abs(userVal - expectedVal) < 1e-6;
+    }
+
+    /* ============================================================
+       3. NAVIGATION & TAB SWITCHING
+       ============================================================ */
+    function switchTab(tabId) {
+      // If leaving active drill, pause/abort cleanly
+      if (currentTab === 'arena' && tabId !== 'arena' && drill.active) {
+        abortArenaDrill();
+      }
+
+      currentTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Update Desktop Nav
+      document.querySelectorAll('.nav-tab-desktop').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-bold bg-volt-400 text-zinc-950 shadow-sm transition-all'
+          : 'nav-tab-desktop px-4 py-1.5 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition-all';
+      });
+
+      // Update Mobile Nav
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-bold text-volt-400 transition-colors'
+          : 'nav-tab-mobile flex flex-col items-center justify-center gap-1 text-xs font-semibold text-zinc-500 hover:text-zinc-300 transition-colors';
+      });
+
+      if (tabId === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       4. ARENA (SPEED DRILL) LOGIC
+       ============================================================ */
+    function renderArenaControls() {
+      // Operation pills
+      const pillsEl = document.getElementById('arena-op-pills');
+      pillsEl.innerHTML = OPERATIONS.map(op => {
+        const active = arenaConfig.op === op.id;
+        return `
+          <button onclick="setArenaOp('${op.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center gap-1.5 ${
+              active
+                ? 'bg-volt-400 text-zinc-950 border-volt-400 shadow-md shadow-volt-400/20'
+                : 'bg-surface-950 text-zinc-300 border-zinc-800 hover:border-zinc-600'
+            }">
+            <span class="font-mono">${op.symbol}</span>
+            <span>${op.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeOpObj = OPERATIONS.find(o => o.id === arenaConfig.op);
+      document.getElementById('arena-op-desc').textContent = `${activeOpObj.label} (${activeOpObj.symbol})`;
+
+      // Mix box
+      const mixBox = document.getElementById('arena-mix-box');
+      if (arenaConfig.op === 'mix') {
+        mixBox.classList.remove('hidden');
+        const togglesEl = document.getElementById('arena-mix-toggles');
+        togglesEl.innerHTML = BASE_OP_IDS.map(id => {
+          const op = OPERATIONS.find(o => o.id === id);
+          const selected = arenaConfig.mixOps.includes(id);
+          return `
+            <button onclick="toggleArenaMixOp('${id}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                selected
+                  ? 'bg-electric-500/20 border-electric-400 text-electric-300'
+                  : 'bg-surface-950 border-zinc-800 text-zinc-500'
+              }">
+              ${selected ? '✓ ' : ''}${op.short}
+            </button>
+          `;
+        }).join('');
+      } else {
+        mixBox.classList.add('hidden');
+      }
+
+      // Difficulty buttons
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const active = btn.dataset.diff === arenaConfig.difficulty;
+        btn.className = `diff-btn py-2.5 px-3 rounded-xl text-sm font-bold border transition-all ${
+          active
+            ? 'bg-volt-400/15 border-volt-400 text-volt-400'
+            : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+        }`;
+      });
+      document.getElementById('arena-diff-hint').textContent = DIFF_HINTS[arenaConfig.difficulty];
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === arenaConfig.mode;
+        btn.className = `mode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+          active
+            ? 'bg-electric-500/15 border-electric-400 text-electric-400'
+            : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+        }`;
+      });
+      document.getElementById('arena-mode-hint').textContent = MODE_HINTS[arenaConfig.mode];
+    }
+
+    function setArenaOp(opId) {
+      arenaConfig.op = opId;
+      renderArenaControls();
+    }
+
+    function toggleArenaMixOp(opId) {
+      const idx = arenaConfig.mixOps.indexOf(opId);
+      if (idx > -1) {
+        if (arenaConfig.mixOps.length > 1) arenaConfig.mixOps.splice(idx, 1);
+      } else {
+        arenaConfig.mixOps.push(opId);
+      }
+      renderArenaControls();
+    }
+
+    function selectAllArenaMix() {
+      arenaConfig.mixOps = [...BASE_OP_IDS];
+      renderArenaControls();
+    }
+
+    function setArenaDifficulty(diff) {
+      arenaConfig.difficulty = diff;
+      renderArenaControls();
+    }
+
+    function setArenaMode(mode) {
+      arenaConfig.mode = mode;
+      renderArenaControls();
+    }
+
+    function showArenaSetup() {
+      document.getElementById('arena-active').classList.add('hidden');
+      document.getElementById('arena-summary').classList.add('hidden');
+      document.getElementById('arena-setup').classList.remove('hidden');
+    }
+
+    function startArenaDrill() {
+      clearInterval(drill.timerId);
+      clearTimeout(drill.feedbackTimeout);
+
+      drill = {
+        active: true,
+        timerId: null,
+        secondsLeft: arenaConfig.mode === 'sprint60' ? 60 : arenaConfig.mode === 'sprint120' ? 120 : 0,
+        elapsedSeconds: 0,
+        score: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        streak: 0,
+        bestSessionStreak: 0,
+        currentQ: null,
+        input: '',
+        missed: [],
+        questionStartTime: Date.now(),
+        totalAnswerTimeMs: 0,
+        feedbackTimeout: null
+      };
+
+      document.getElementById('arena-setup').classList.add('hidden');
+      document.getElementById('arena-summary').classList.add('hidden');
+      document.getElementById('arena-active').classList.remove('hidden');
+      document.getElementById('drill-feedback').classList.add('hidden');
+
+      updateDrillHUD();
+      nextArenaQuestion();
+
+      drill.timerId = setInterval(() => {
+        drill.elapsedSeconds++;
+        if (arenaConfig.mode !== 'target15') {
+          drill.secondsLeft--;
+          updateTimerDisplay();
+          if (drill.secondsLeft <= 0) {
+            finishArenaDrill();
+          }
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function abortArenaDrill() {
+      drill.active = false;
+      clearInterval(drill.timerId);
+      showArenaSetup();
+    }
+
+    function nextArenaQuestion() {
+      let opToUse = arenaConfig.op;
+      if (opToUse === 'mix') {
+        const pool = arenaConfig.mixOps.length ? arenaConfig.mixOps : BASE_OP_IDS;
+        opToUse = pool[randInt(0, pool.length - 1)];
+      }
+      drill.currentQ = createQuestion(opToUse, arenaConfig.difficulty);
+      drill.input = '';
+      drill.questionStartTime = Date.now();
+
+      document.getElementById('drill-q-tag').textContent = drill.currentQ.opLabel;
+      document.getElementById('drill-question').textContent = drill.currentQ.text;
+      renderInputDisplay();
+      updateDrillHUD();
+    }
+
+    function renderInputDisplay() {
+      const el = document.getElementById('drill-input-display');
+      if (!drill.input) {
+        el.innerHTML = '<span class="text-zinc-600 text-lg font-normal">Ketik jawaban...</span>';
+      } else {
+        el.textContent = drill.input;
+      }
+    }
+
+    function numpadPress(char) {
+      if (!drill.active) return;
+      if (drill.input.length >= 10) return;
+      if (char === '-' && drill.input.length > 0) return;
+      if (char === '.' && drill.input.includes('.')) return;
+      if (char === '/' && drill.input.includes('/')) return;
+      drill.input += char;
+      renderInputDisplay();
+    }
+
+    function numpadBackspace() {
+      if (!drill.active) return;
+      drill.input = drill.input.slice(0, -1);
+      renderInputDisplay();
+    }
+
+    function submitArenaAnswer() {
+      if (!drill.active || !drill.input.trim()) return;
+
+      const timeTaken = Date.now() - drill.questionStartTime;
+      drill.totalAnswerTimeMs += timeTaken;
+      drill.totalAnswered++;
+
+      const card = document.getElementById('drill-card');
+      const fb = document.getElementById('drill-feedback');
+      const correct = isAnswerCorrect(drill.input, drill.currentQ);
+
+      card.classList.remove('animate-success', 'animate-shake');
+      void card.offsetWidth; // trigger reflow
+
+      if (correct) {
+        drill.correctCount++;
+        drill.streak++;
+        if (drill.streak > drill.bestSessionStreak) drill.bestSessionStreak = drill.streak;
+        drill.score += 10 + Math.min(drill.streak * 2, 20);
+
+        card.classList.add('animate-success');
+        fb.className = 'text-left rounded-xl p-2.5 text-xs font-semibold bg-volt-400/15 border border-volt-400/30 text-volt-300 animate-fade-in';
+        fb.innerHTML = `✓ Benar! <span class="font-mono text-white">${drill.currentQ.text} = ${drill.currentQ.answer}</span>`;
+        fb.classList.remove('hidden');
+      } else {
+        drill.streak = 0;
+        drill.missed.push({
+          question: drill.currentQ.text,
+          yourAnswer: drill.input,
+          correctAnswer: drill.currentQ.answer,
+          hint: drill.currentQ.hint
+        });
+
+        card.classList.add('animate-shake');
+        fb.className = 'text-left rounded-xl p-3 text-xs leading-relaxed bg-rose-500/15 border border-rose-500/30 text-rose-200 animate-fade-in';
+        fb.innerHTML = `<div class="font-bold text-rose-400 mb-0.5">✕ Jawaban: <span class="font-mono text-white">${drill.currentQ.answer}</span></div><div>${drill.currentQ.hint}</div>`;
+        fb.classList.remove('hidden');
+      }
+
+      if (arenaConfig.mode === 'target15' && drill.totalAnswered >= 15) {
+        finishArenaDrill();
+        return;
+      }
+
+      nextArenaQuestion();
+    }
+
+    function skipArenaQuestion() {
+      if (!drill.active) return;
+      drill.totalAnswered++;
+      drill.streak = 0;
+      drill.missed.push({
+        question: drill.currentQ.text,
+        yourAnswer: 'Dilewati',
+        correctAnswer: drill.currentQ.answer,
+        hint: drill.currentQ.hint
+      });
+
+      const fb = document.getElementById('drill-feedback');
+      fb.className = 'text-left rounded-xl p-3 text-xs leading-relaxed bg-amber-500/15 border border-amber-500/30 text-amber-200 animate-fade-in';
+      fb.innerHTML = `<div class="font-bold text-amber-400 mb-0.5">→ Dilewati (Kunci: <span class="font-mono text-white">${drill.currentQ.answer}</span>)</div><div>${drill.currentQ.hint}</div>`;
+      fb.classList.remove('hidden');
+
+      if (arenaConfig.mode === 'target15' && drill.totalAnswered >= 15) {
+        finishArenaDrill();
+        return;
+      }
+      nextArenaQuestion();
+    }
+
+    function updateTimerDisplay() {
+      const secs = arenaConfig.mode === 'target15' ? drill.elapsedSeconds : Math.max(0, drill.secondsLeft);
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      const timerText = document.getElementById('drill-timer-text');
+      const timerBox = document.getElementById('drill-timer-box');
+      timerText.textContent = `${m}:${s}`;
+
+      if (arenaConfig.mode !== 'target15' && secs <= 10) {
+        timerBox.classList.remove('text-volt-400');
+        timerBox.classList.add('text-rose-400');
+      } else {
+        timerBox.classList.add('text-volt-400');
+        timerBox.classList.remove('text-rose-400');
+      }
+    }
+
+    function updateDrillHUD() {
+      updateTimerDisplay();
+      document.getElementById('drill-score').textContent = drill.score;
+      document.getElementById('drill-streak').textContent = drill.streak;
+      const acc = drill.totalAnswered === 0 ? 100 : Math.round((drill.correctCount / drill.totalAnswered) * 100);
+      document.getElementById('drill-accuracy').textContent = `${acc}%`;
+
+      if (arenaConfig.mode === 'target15') {
+        document.getElementById('drill-progress-label').textContent = 'Target';
+        document.getElementById('drill-progress').textContent = `${Math.min(drill.totalAnswered + 1, 15)}/15`;
+      } else {
+        document.getElementById('drill-progress-label').textContent = 'Soal';
+        document.getElementById('drill-progress').textContent = drill.totalAnswered + 1;
+      }
+    }
+
+    function finishArenaDrill() {
+      drill.active = false;
+      clearInterval(drill.timerId);
+
+      const accuracy = drill.totalAnswered === 0 ? 0 : Math.round((drill.correctCount / drill.totalAnswered) * 100);
+      const avgSec = drill.totalAnswered === 0 ? 0 : (drill.totalAnswerTimeMs / drill.totalAnswered / 1000).toFixed(1);
+
+      // Save to localStorage & check PB
+      const isNewPB = saveSessionStats({
+        op: arenaConfig.op,
+        difficulty: arenaConfig.difficulty,
+        mode: arenaConfig.mode,
+        score: drill.score,
+        correct: drill.correctCount,
+        total: drill.totalAnswered,
+        accuracy,
+        bestStreak: drill.bestSessionStreak,
+        avgSec,
+        date: new Date().toISOString()
+      });
+
+      // Render Summary
+      document.getElementById('arena-active').classList.add('hidden');
+      document.getElementById('arena-summary').classList.remove('hidden');
+
+      const opObj = OPERATIONS.find(o => o.id === arenaConfig.op);
+      const modeName = arenaConfig.mode === 'sprint60' ? 'Sprint 60 Detik' : arenaConfig.mode === 'sprint120' ? 'Sprint 2 Menit' : 'Target 15 Soal';
+      document.getElementById('summary-subtitle').textContent = `${opObj.label} • ${arenaConfig.difficulty.toUpperCase()} • ${modeName}`;
+      document.getElementById('sum-score').textContent = drill.score;
+      document.getElementById('sum-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('sum-avg-time').textContent = `${avgSec}d`;
+
+      const pbBadge = document.getElementById('summary-pb-badge');
+      if (isNewPB && drill.score > 0) pbBadge.classList.remove('hidden');
+      else pbBadge.classList.add('hidden');
+
+      const missedBox = document.getElementById('summary-missed-box');
+      const missedList = document.getElementById('summary-missed-list');
+      if (drill.missed.length > 0) {
+        missedBox.classList.remove('hidden');
+        document.getElementById('summary-missed-count').textContent = drill.missed.length;
+        missedList.innerHTML = drill.missed.map(m => `
+          <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-extrabold text-base text-white">${m.question} = <span class="text-volt-400">${m.correctAnswer}</span></span>
+              <span class="text-xs font-mono text-rose-400">Kamu: ${m.yourAnswer}</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">${m.hint}</p>
+          </div>
+        `).join('');
+      } else {
+        missedBox.classList.add('hidden');
+      }
+    }
+
+    // Physical Keyboard Support for Arena
+    document.addEventListener('keydown', (e) => {
+      if (currentTab !== 'arena' || !drill.active) return;
+      if (e.key >= '0' && e.key <= '9') {
+        numpadPress(e.key);
+      } else if (e.key === '.' || e.key === ',') {
+        numpadPress('.');
+      } else if (e.key === '/' || e.key === '-') {
+        e.preventDefault();
+        numpadPress(e.key);
+      } else if (e.key === 'Backspace') {
+        numpadBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submitArenaAnswer();
+      }
+    });
+
+    /* ============================================================
+       5. GENERATOR SOAL ACAK LOGIC
+       ============================================================ */
+    function renderGeneratorControls() {
+      const box = document.getElementById('gen-op-checkboxes');
+      box.innerHTML = BASE_OP_IDS.map(id => {
+        const op = OPERATIONS.find(o => o.id === id);
+        const active = genConfig.ops.includes(id);
+        return `
+          <button onclick="toggleGenOp('${id}')"
+            class="px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+              active
+                ? 'bg-electric-500/20 border-electric-400 text-electric-300'
+                : 'bg-surface-950 border-zinc-800 text-zinc-500 hover:text-zinc-300'
+            }">
+            <span class="font-mono">${op.symbol}</span>
+            <span>${op.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.gdiff-btn').forEach(btn => {
+        const active = btn.dataset.gdiff === genConfig.difficulty;
+        btn.className = `gdiff-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+          active ? 'bg-volt-400/15 border-volt-400 text-volt-400' : 'bg-surface-950 border-zinc-800 text-zinc-400'
+        }`;
+      });
+
+      document.querySelectorAll('.gcount-btn').forEach(btn => {
+        const active = Number(btn.dataset.gcount) === genConfig.count;
+        btn.className = `gcount-btn py-2 rounded-xl text-xs font-mono font-bold border transition-all ${
+          active ? 'bg-electric-500/15 border-electric-400 text-electric-400' : 'bg-surface-950 border-zinc-800 text-zinc-400'
+        }`;
+      });
+    }
+
+    function toggleGenOp(id) {
+      const idx = genConfig.ops.indexOf(id);
+      if (idx > -1) {
+        if (genConfig.ops.length > 1) genConfig.ops.splice(idx, 1);
+      } else {
+        genConfig.ops.push(id);
+      }
+      renderGeneratorControls();
+    }
+
+    function toggleAllGenOps() {
+      genConfig.ops = [...BASE_OP_IDS];
+      renderGeneratorControls();
+    }
+
+    function setGenDifficulty(d) {
+      genConfig.difficulty = d;
+      renderGeneratorControls();
+    }
+
+    function setGenCount(c) {
+      genConfig.count = c;
+      renderGeneratorControls();
+    }
+
+    function generateQuestionSet() {
+      genQuestions = [];
+      genAllRevealed = false;
+      document.getElementById('gen-reveal-all-btn').textContent = 'Buka Semua Kunci & Cara';
+      document.getElementById('gen-score-banner').classList.add('hidden');
+      resetGenStopwatch();
+
+      for (let i = 0; i < genConfig.count; i++) {
+        const opId = genConfig.ops[randInt(0, genConfig.ops.length - 1)];
+        genQuestions.push(createQuestion(opId, genConfig.difficulty));
+      }
+
+      document.getElementById('gen-workspace').classList.remove('hidden');
+      renderGenList();
+    }
+
+    function renderGenList() {
+      const list = document.getElementById('gen-list');
+      list.innerHTML = genQuestions.map((q, idx) => `
+        <div id="gen-card-${idx}" class="bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-zinc-500">#${idx + 1} • ${q.opLabel}</span>
+            <button onclick="toggleGenSolution(${idx})" class="text-xs font-semibold text-electric-400 hover:underline">
+              Lihat Cara GASING
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="font-mono font-extrabold text-xl sm:text-2xl text-white">${q.text}</div>
+            <input id="gen-input-${idx}" type="text" inputmode="decimal" placeholder="Jawab..."
+              class="w-28 px-3 py-2 rounded-xl bg-surface-950 border border-zinc-700 font-mono font-bold text-sm text-volt-400 text-center focus:outline-none focus:border-volt-400" />
+          </div>
+          <div id="gen-sol-${idx}" class="hidden rounded-xl bg-surface-950 border border-zinc-800 p-3 text-xs space-y-1 animate-fade-in">
+            <div class="font-bold text-volt-400">Kunci: <span class="font-mono text-white">${q.answer}</span></div>
+            <p class="text-zinc-400 leading-relaxed">${q.hint}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleGenSolution(idx) {
+      document.getElementById(`gen-sol-${idx}`).classList.toggle('hidden');
+    }
+
+    function toggleAllGenSolutions() {
+      genAllRevealed = !genAllRevealed;
+      genQuestions.forEach((_, idx) => {
+        const el = document.getElementById(`gen-sol-${idx}`);
+        if (genAllRevealed) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      document.getElementById('gen-reveal-all-btn').textContent = genAllRevealed
+        ? 'Sembunyikan Semua Kunci'
+        : 'Buka Semua Kunci & Cara';
+    }
+
+    function checkAllGenAnswers() {
+      let correct = 0;
+      let filled = 0;
+      genQuestions.forEach((q, idx) => {
+        const input = document.getElementById(`gen-input-${idx}`);
+        const card = document.getElementById(`gen-card-${idx}`);
+        const val = input.value.trim();
+        if (!val) {
+          card.className = 'bg-surface-900 border border-zinc-800 rounded-2xl p-4 space-y-3';
+          return;
+        }
+        filled++;
+        if (isAnswerCorrect(val, q)) {
+          correct++;
+          card.className = 'bg-surface-900 border border-volt-400/70 rounded-2xl p-4 space-y-3';
+        } else {
+          card.className = 'bg-surface-900 border border-rose-500/70 rounded-2xl p-4 space-y-3';
+          document.getElementById(`gen-sol-${idx}`).classList.remove('hidden');
+        }
+      });
+
+      const banner = document.getElementById('gen-score-banner');
+      banner.textContent = filled === 0
+        ? 'Isi minimal satu jawaban dulu buat dicek (atau latihan di kepala lalu klik Buka Semua Kunci).'
+        : `Hasil Cek: ${correct} Benar dari ${filled} yang diisi (Total ${genQuestions.length} soal).`;
+      banner.classList.remove('hidden');
+    }
+
+    function toggleGenStopwatch() {
+      const btn = document.getElementById('gen-sw-btn');
+      if (genSw.running) {
+        genSw.running = false;
+        clearInterval(genSw.timerId);
+        btn.textContent = 'Lanjut';
+      } else {
+        genSw.running = true;
+        btn.textContent = 'Jeda';
+        genSw.timerId = setInterval(() => {
+          genSw.seconds++;
+          const m = String(Math.floor(genSw.seconds / 60)).padStart(2, '0');
+          const s = String(genSw.seconds % 60).padStart(2, '0');
+          document.getElementById('gen-sw-display').textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    }
+
+    function resetGenStopwatch() {
+      genSw.running = false;
+      clearInterval(genSw.timerId);
+      genSw.seconds = 0;
+      document.getElementById('gen-sw-display').textContent = '00:00';
+      document.getElementById('gen-sw-btn').textContent = 'Mulai';
+    }
+
+    /* ============================================================
+       6. LEARNING CORNER (POJOK BELAJAR GASING)
+       ============================================================ */
+    const LEARN_MODULES = [
+      {
+        id: 'add',
+        arenaOp: 'add',
+        title: 'Penjumlahan GASING',
+        badge: 'Kiri ke Kanan & Pasangan 10',
+        prinsip: 'Di metode GASING, kita menghitung dari <strong>kiri ke kanan</strong> (puluhan dulu, baru satuan), bukan kanan ke kiri seperti cara bersusun sekolah. Titik kritisnya adalah hafal refleks <strong>pasangan 10</strong> (1+9, 2+8, 3+7, 4+6, 5+5) serta penjumlahan dasar yang hasilnya di bawah 20.',
+        steps: [
+          { title: 'Contoh: 68 + 57', detail: '1. Jumlahkan puluhan dulu: <strong>60 + 50 = 110</strong>.<br/>2. Jumlahkan satuan: <strong>8 + 7 = 15</strong>.<br/>3. Gabungkan langsung di kepala: <strong>110 + 15 = 125</strong>.' },
+          { title: 'Contoh 3 Digit: 376 + 258', detail: '1. Ratusan: <strong>300 + 200 = 500</strong>.<br/>2. Puluhan: <strong>70 + 50 = 120</strong> → total sementara <strong>620</strong>.<br/>3. Satuan: <strong>6 + 8 = 14</strong> → hasil akhir <strong>634</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Sistem Nilai Tempat Basis-10 & Sifat Asosiatif)</strong><br/>Setiap bilangan desimal sejatinya adalah penjumlahan kelipatan pangkat 10: <code class="font-mono text-volt-400">68 = 60 + 8</code> dan <code class="font-mono text-volt-400">57 = 50 + 7</code>. Karena penjumlahan bersifat <strong>komutatif dan asosiatif</strong>, kita bebas mengelompokkan nilai tempat yang sama terlebih dahulu: <code class="font-mono text-volt-400">(60 + 50) + (8 + 7)</code>. Secara kognitif, otak manusia membaca angka dari kiri ke kanan—jadi menghitung dari nilai terbesar langsung memberi "perkiraan kasar" hasil akhir, sehingga beban <em>working memory</em> jauh lebih ringan dibanding menyimpan angka "simpanan" dari kanan.'
+      },
+      {
+        id: 'sub',
+        arenaOp: 'sub',
+        title: 'Pengurangan GASING',
+        badge: 'Kiri ke Kanan & Komplemen 10',
+        prinsip: 'Hindari teknik "pinjam-meminjam" yang sering bikin bingung saat mencongak. Gunakan <strong>pengurangan kiri ke kanan</strong> atau ubah pengurangan sulit menjadi penjumlahan menggunakan <strong>Komplemen 10</strong> (membulatkan pengurang ke puluhan terdekat).',
+        steps: [
+          { title: 'Contoh: 83 − 47', detail: '1. Bulatkan 47 ke atas menjadi <strong>50</strong> (ditambah 3).<br/>2. Hitung cepat: <strong>83 − 50 = 33</strong>.<br/>3. Karena tadi kita mengurangkan kelebihan 3, kembalikan +3: <strong>33 + 3 = 36</strong>.' },
+          { title: 'Contoh: 142 − 68', detail: '1. Bulatkan 68 menjadi <strong>70</strong> (+2).<br/>2. Hitung: <strong>142 − 70 = 72</strong>.<br/>3. Kembalikan +2: <strong>72 + 2 = 74</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Invariansi Selisih & Komplemen 10)</strong><br/>Secara aljabar, mengurangkan dua bilangan sama artinya dengan mencari <em>jarak</em> di garis bilangan: <code class="font-mono text-volt-400">a − b = (a + k) − (b + k)</code> atau <code class="font-mono text-volt-400">a − b = a − (b + k) + k</code>. Ketika kita menambahkan <code class="font-mono text-volt-400">k</code> pada pengurang agar menjadi kelipatan 10 yang "cantik", kita hanya menggeser posisi tanpa mengubah selisih aslinya selama <code class="font-mono text-volt-400">k</code> dikembalikan. Inilah alasan metode komplemen 10 menghilangkan stres "pinjam angka".'
+      },
+      {
+        id: 'mul',
+        arenaOp: 'mul',
+        title: 'Perkalian GASING',
+        badge: '2×1 Digit & 2×2 Digit (Depan-Tengah-Belakang)',
+        prinsip: 'Titik kritis perkalian adalah hafal di luar kepala perkalian <strong>1×1 sampai 9×9</strong>. Untuk 2×1 digit, kalikan dari kiri. Untuk 2×2 digit, gunakan pola ikonik GASING: <strong>Depan – Tengah (Silang) – Belakang</strong>.',
+        steps: [
+          { title: '2×1 Digit: 47 × 6', detail: '1. Puluhan: <strong>40 × 6 = 240</strong>.<br/>2. Satuan: <strong>7 × 6 = 42</strong>.<br/>3. Gabung: <strong>240 + 42 = 282</strong>.' },
+          { title: '2×2 Digit: 23 × 14', detail: '1. <strong>Depan</strong> (puluhan×puluhan): 2 × 1 = <strong>2</strong> (bernilai 200).<br/>2. <strong>Tengah</strong> (kali silang): (2×4) + (3×1) = 8 + 3 = <strong>11</strong> (bernilai 110 → simpan 1 ke depan jadi 3, sisa 1 di tengah).<br/>3. <strong>Belakang</strong> (satuan×satuan): 3 × 4 = <strong>12</strong> (simpan 1 ke tengah jadi 2, satuan 2).<br/>4. Hasil akhir: <strong>322</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Hukum Distributif & Ekspansi Polinomial)</strong><br/>Dua bilangan 2-digit dapat ditulis sebagai <code class="font-mono text-volt-400">(10a + b)(10c + d)</code>. Jika kita jabarkan dengan Hukum Distributif:<br/><code class="font-mono text-volt-400">100(ac) + 10(ad + bc) + bd</code>.<br/>Perhatikan tiga suku tersebut: <code class="font-mono text-electric-400">ac</code> adalah <strong>Depan</strong> (ratusan), <code class="font-mono text-electric-400">ad + bc</code> adalah <strong>Tengah</strong> (puluhan / kali silang), dan <code class="font-mono text-electric-400">bd</code> adalah <strong>Belakang</strong> (satuan). Pola GASING hanyalah cara visual super cepat untuk menjalankan ekspansi aljabar ini di kepala!'
+      },
+      {
+        id: 'div',
+        arenaOp: 'div',
+        title: 'Pembagian GASING',
+        badge: 'Kiri ke Kanan dengan Estafet Sisa',
+        prinsip: 'Pembagian adalah kebalikan perkalian. Di GASING, kita membagi dari <strong>digit paling kiri</strong>, lalu sisa pembagiannya langsung ditempelkan (diestafet) ke digit di sebelah kanannya.',
+        steps: [
+          { title: 'Contoh: 168 ÷ 4', detail: '1. Bagi 16 ÷ 4 = <strong>4</strong> (sisa 0).<br/>2. Bagi 8 ÷ 4 = <strong>2</strong>.<br/>3. Gabung hasilnya: <strong>42</strong>.' },
+          { title: 'Contoh Estafet Sisa: 252 ÷ 6', detail: '1. Ambil 25 ÷ 6 = <strong>4</strong>, sisa <strong>1</strong> (karena 4×6 = 24).<br/>2. Estafet sisa 1 ke digit 2 di sebelahnya → jadi <strong>12</strong>.<br/>3. Bagi 12 ÷ 6 = <strong>2</strong>.<br/>4. Hasil akhir: <strong>42</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Algoritma Pembagian Euclidean)</strong><br/>Setiap bilangan <code class="font-mono text-volt-400">N</code> dapat dipecah menjadi kelipatan pembagi ditambah sisa: <code class="font-mono text-volt-400">252 = 240 + 12</code>. Saat kita membagi 25 puluhan dengan 6, kita sebenarnya sedang membagi <code class="font-mono text-volt-400">240 ÷ 6 = 40</code> dan menyisakan <code class="font-mono text-volt-400">1 puluhan = 10</code>. Saat sisa 1 itu "ditempel" ke satuan 2, secara matematis kita sedang menjumlahkan <code class="font-mono text-volt-400">10 + 2 = 12</code> sebelum membaginya lagi dengan 6.'
+      },
+      {
+        id: 'sqrt',
+        arenaOp: 'sqrt',
+        title: 'Akar Kuadrat Cepat',
+        badge: 'Pemisahan 2 Digit & Estimasi Kuadrat',
+        prinsip: 'Untuk mencari akar kuadrat sempurna (bilangan 3–4 digit), cukup <strong>pisahkan 2 digit dari belakang</strong>. Bagian depan menentukan puluhan, dan digit paling akhir menentukan kemungkinan satuan.',
+        steps: [
+          { title: 'Contoh: √1.296', detail: '1. Pisah 2 digit belakang: <strong>12 | 96</strong>.<br/>2. Cari kuadrat terbesar ≤ 12: <strong>3² = 9</strong> → puluhannya pasti <strong>3</strong>.<br/>3. Digit terakhir adalah <strong>6</strong> (bisa dari 4²=16 atau 6²=36).<br/>4. Cek sisa: 12 − 9 = 3. Karena sisa (3) sama dengan puluhan (3) (atau cek 35² = 1225, dan 1296 > 1225), pilih yang lebih besar yaitu <strong>6</strong> → <strong>36</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Ekspansi Kuadrat Binomial)</strong><br/>Bilangan 2-digit <code class="font-mono text-volt-400">(10a + b)</code> jika dikuadratkan menjadi:<br/><code class="font-mono text-volt-400">(10a + b)² = 100a² + 20ab + b²</code>.<br/>Perhatikan suku <code class="font-mono text-electric-400">100a²</code>—ia selalu berada di posisi ratusan ke atas (itu sebabnya kita memisahkan <strong>2 digit dari belakang</strong>!). Sementara digit paling belakang dari hasil kuadrat <em>hanya</em> ditentukan oleh <code class="font-mono text-electric-400">b²</code>, karena <code class="font-mono text-volt-400">100a²</code> dan <code class="font-mono text-volt-400">20ab</code> selalu berakhiran nol.'
+      },
+      {
+        id: 'frac',
+        arenaOp: 'frac',
+        title: 'Pecahan & Desimal Cepat',
+        badge: 'Pecahan Istimewa, Kupu-Kupu & Geser Koma',
+        prinsip: 'Di soal PK, hafalkan <strong>pecahan istimewa</strong> (1/2=0.5, 1/4=0.25, 1/8=0.125, 1/3≈0.333). Untuk penjumlahan/pengurangan pecahan beda penyebut, pakai <strong>Metode Kupu-Kupu</strong>. Untuk desimal, <strong>hilangkan koma dulu</strong> lalu kembalikan di akhir.',
+        steps: [
+          { title: 'Metode Kupu-Kupu: 2/3 + 1/4', detail: '1. Kali silang pembilang: (2×4) + (1×3) = <strong>8 + 3 = 11</strong>.<br/>2. Kalikan penyebut: 3 × 4 = <strong>12</strong>.<br/>3. Hasil: <strong>11/12</strong>.' },
+          { title: 'Geser Koma Desimal: 2.4 × 0.5', detail: '1. Abaikan koma: hitung <strong>24 × 5 = 120</strong>.<br/>2. Hitung total angka di belakang koma (1 + 1 = <strong>2 angka</strong>).<br/>3. Geser koma 2 langkah ke kiri: <strong>1.20 = 1.2</strong>.' }
+        ],
+        origin: '<strong>Kenapa Bisa Begini? (Sifat Eksponen Basis-10 & Penyebut Persekutuan)</strong><br/>Pada pecahan, <code class="font-mono text-volt-400">a/b + c/d</code> disamakan penyebutnya dengan mengalikan <code class="font-mono text-volt-400">d/d</code> dan <code class="font-mono text-volt-400">b/b</code> sehingga selalu menghasilkan <code class="font-mono text-volt-400">(ad + bc) / bd</code> (itulah pola sayap kupu-kupu). Sedangkan pada desimal, <code class="font-mono text-volt-400">2.4 × 0.5 = (24 × 10⁻¹) × (5 × 10⁻¹) = 120 × 10⁻² = 1.2</code>. Jadi aturan "hitung jumlah angka di belakang koma" sebenarnya adalah hukum penjumlahan pangkat pada bilangan basis 10!'
+      }
+    ];
+
+    function renderLearningCorner() {
+      const pills = document.getElementById('learn-pills');
+      pills.innerHTML = LEARN_MODULES.map(m => {
+        const active = m.id === activeLearnId;
+        return `
+          <button onclick="selectLearnModule('${m.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+              active
+                ? 'bg-amber-400 text-zinc-950 border-amber-400 shadow-md shadow-amber-400/20'
+                : 'bg-surface-900 text-zinc-300 border-zinc-800 hover:border-zinc-600'
+            }">
+            ${m.title}
+          </button>
+        `;
+      }).join('');
+
+      const mod = LEARN_MODULES.find(m => m.id === activeLearnId);
+      const content = document.getElementById('learn-content');
+      content.innerHTML = `
+        <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 space-y-5 animate-fade-in">
+          <div class="border-b border-zinc-800 pb-4">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-2">${mod.badge}</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">${mod.title}</h3>
+          </div>
+
+          <!-- Section 1: Prinsip & Titik Kritis -->
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-volt-400 flex items-center gap-1.5">
+              <span>1. Prinsip &amp; Titik Kritis</span>
+            </h4>
+            <p class="text-sm text-zinc-300 leading-relaxed">${mod.prinsip}</p>
+          </div>
+
+          <!-- Section 2: Langkah-Langkah Mencongak -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-electric-400">2. Langkah-Langkah Mencongak</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${mod.steps.map(s => `
+                <div class="bg-surface-950 border border-zinc-800 rounded-2xl p-4 space-y-1.5">
+                  <div class="font-mono font-bold text-sm text-white">${s.title}</div>
+                  <p class="text-xs text-zinc-300 leading-relaxed">${s.detail}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Section 3: Asal-Usul & Logika Matematika -->
+          <div class="bg-gradient-to-br from-surface-950 to-surface-800/60 border border-zinc-700/70 rounded-2xl p-4 sm:p-5 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">3. Asal-Usul &amp; Logika Matematika ("Kenapa Bisa Begini?")</h4>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${mod.origin}</p>
+          </div>
+
+          <!-- Action Button -->
+          <button onclick="practiceModuleInArena('${mod.arenaOp}')"
+            class="w-full py-3.5 rounded-2xl bg-volt-400 hover:bg-volt-500 text-zinc-950 font-extrabold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-volt-400/15">
+            <span>Latihan Materi Ini di Arena ⚡</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectLearnModule(id) {
+      activeLearnId = id;
+      renderLearningCorner();
+    }
+
+    function practiceModuleInArena(opId) {
+      arenaConfig.op = opId;
+      renderArenaControls();
+      showArenaSetup();
+      switchTab('arena');
+    }
+
+    /* ============================================================
+       7. STATISTIK & LOCALSTORAGE PERSISTENCE
+       ============================================================ */
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load stats:', e);
+      }
+      return {
+        totalQuestions: 0,
+        totalCorrect: 0,
+        bestStreak: 0,
+        bestByOp: {},
+        history: []
+      };
+    }
+
+    function saveSessionStats(session) {
+      const stats = loadStats();
+      stats.totalQuestions += session.total;
+      stats.totalCorrect += session.correct;
+      if (session.bestStreak > stats.bestStreak) stats.bestStreak = session.bestStreak;
+
+      const prevBest = stats.bestByOp[session.op] || 0;
+      const isNewPB = session.score > prevBest;
+      if (isNewPB) stats.bestByOp[session.op] = session.score;
+
+      stats.history.unshift(session);
+      if (stats.history.length > 25) stats.history.pop();
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (e) {
+        console.error('Failed to save stats:', e);
+      }
+      return isNewPB;
+    }
+
+    function renderStats() {
+      const stats = loadStats();
+      const acc = stats.totalQuestions === 0 ? 0 : Math.round((stats.totalCorrect / stats.totalQuestions) * 100);
+
+      document.getElementById('stat-total-q').textContent = stats.totalQuestions;
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+      document.getElementById('stat-best-streak').textContent = stats.bestStreak;
+      document.getElementById('stat-sessions').textContent = stats.history.length;
+
+      // Best per op
+      const bestEl = document.getElementById('stat-best-ops');
+      bestEl.innerHTML = OPERATIONS.map(op => {
+        const score = stats.bestByOp[op.id] || 0;
+        return `
+          <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-zinc-400 font-semibold">${op.short}</div>
+              <div class="font-mono font-extrabold text-lg ${score > 0 ? 'text-volt-400' : 'text-zinc-600'}">${score}</div>
+            </div>
+            <span class="font-mono text-xs px-2 py-1 rounded-lg bg-surface-900 text-zinc-400">${op.symbol}</span>
+          </div>
+        `;
+      }).join('');
+
+      // History
+      const histEl = document.getElementById('stat-history-list');
+      if (stats.history.length === 0) {
+        histEl.innerHTML = '<p class="text-xs text-zinc-500 text-center py-6">Belum ada sesi latihan. Mulai Sprint pertamamu di tab Arena!</p>';
+      } else {
+        histEl.innerHTML = stats.history.slice(0, 12).map(h => {
+          const opObj = OPERATIONS.find(o => o.id === h.op) || { label: h.op, symbol: '?' };
+          const dateStr = new Date(h.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="bg-surface-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">${opObj.label} <span class="text-zinc-500 font-normal">• ${h.difficulty}</span></div>
+                <div class="text-[11px] text-zinc-500">${dateStr} • ${h.correct}/${h.total} benar (${h.accuracy}%)</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono font-extrabold text-base text-volt-400">${h.score}</div>
+                <div class="text-[10px] font-mono text-zinc-400">${h.avgSec}d/soal</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetStats() {
+      localStorage.removeItem(STORAGE_KEY);
+      closeResetModal();
+      renderStats();
+    }
+
+    /* ============================================================
+       8. INITIALIZATION
+       ============================================================ */
+    function updateOfflineBadge() {
+      const label = document.getElementById('net-label');
+      if (!label) return;
+      label.textContent = navigator.onLine ? 'Offline Ready' : 'Mode Offline';
+    }
+
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.onload = function () {
+      updateOfflineBadge();
+      renderArenaControls();
+      renderGeneratorControls();
+      renderLearningCorner();
+      switchTab('arena');
+    };
+  </script>
+</body>
+</html>
